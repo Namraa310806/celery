@@ -687,6 +687,34 @@ class test_crontab_parser:
         with pytest.raises(TypeError):
             crontab._expand_cronspec(object(), 100)
 
+    def test_crontab_none_values(self):
+        """Test that crontab accepts None values and treats them as '*'."""
+        c = self.crontab(
+            minute=None,
+            hour=None,
+            day_of_week=None,
+            day_of_month=None,
+            month_of_year=None,
+        )
+        assert c._orig_minute == '*'
+        assert c._orig_hour == '*'
+        assert c._orig_day_of_week == '*'
+        assert c._orig_day_of_month == '*'
+        assert c._orig_month_of_year == '*'
+        assert c.minute == set(range(60))
+        assert c.hour == set(range(24))
+        assert c.day_of_week == set(range(7))
+        assert c.day_of_month == set(range(1, 32))
+        assert c.month_of_year == set(range(1, 13))
+
+    def test_crontab_partial_none_values(self):
+        """Test that crontab accepts None for some fields while others have values."""
+        c = self.crontab(minute=None, hour='*/6')
+        assert c._orig_minute == '*'
+        assert c._orig_hour == '*/6'
+        assert c.minute == set(range(60))
+        assert c.hour == {0, 6, 12, 18}
+
     def test_repr(self):
         assert '*' in repr(self.crontab('*'))
 
